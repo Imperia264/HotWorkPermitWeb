@@ -1,0 +1,164 @@
+﻿@model HotWorkPermitWeb.Models.HotWorkPermitModel
+@{
+    ViewBag.Title = "Hot Work Permit Form";
+}
+
+<h2>Hot Work Permit Form</h2>
+
+@using (Html.BeginForm("GeneratePDF", "HotWorkPermit", FormMethod.Post))
+{
+    <div class="form-group">
+        <label>Date</label>
+        <input asp-for="Date" type="date" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label>Time</label>
+        <input asp-for="Time" type="time" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label>Location</label>
+        <input asp-for="Location" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label>Incharge Name</label>
+        <input asp-for="InchargeName" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label>Nature of Work</label>
+        <input asp-for="NatureOfWork" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label>Area</label>
+        <input asp-for="Area" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label>Equipment Details</label>
+        <input asp-for="EquipmentDetails" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label>Contractor Name</label>
+        <input asp-for="ContractorName" class="form-control" />
+    </div>
+
+    <!-- Testing Records Table -->
+    <h3>Testing Records</h3>
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Date of Work</th>
+                <th>Time From</th>
+                <th>Time To</th>
+                <th>LEL</th>
+                <th>UEL</th>
+                <th>No. of Workmen</th>
+                <th>Remarks</th>
+            </tr>
+        </thead>
+        <tbody id="testingRecordsBody">
+            @for (int i = 0; i < Model.TestingRecords.Count; i++)
+            {
+                <tr>
+                    <td>
+                        <input asp-for="TestingRecords[@i].DateOfWork" type="date" class="form-control" />
+                    </td>
+                    <td>
+                        <input asp-for="TestingRecords[@i].TimeFrom" type="time" class="form-control" />
+                    </td>
+                    <td>
+                        <input asp-for="TestingRecords[@i].TimeTo" type="time" class="form-control" />
+                    </td>
+                    <td>
+                        <input asp-for="TestingRecords[@i].LEL" class="form-control" />
+                    </td>
+                    <td>
+                        <input asp-for="TestingRecords[@i].UEL" class="form-control" />
+                    </td>
+                    <td>
+                        <input asp-for="TestingRecords[@i].NoOfWorkmen" class="form-control" />
+                    </td>
+                    <td>
+                        <input asp-for="TestingRecords[@i].Remarks" class="form-control" />
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <button type="button" id="addRecordBtn" class="btn btn-secondary">Add Record</button>
+    <br />
+    <br />
+    <button type="submit" class="btn btn-primary">Generate PDF</button>
+}
+
+@section Scripts {
+    <script>
+        // Add a new row dynamically
+        document.getElementById('addRecordBtn').addEventListener('click', function () {
+            var tbody = document.getElementById('testingRecordsBody');
+            var index = tbody.rows.length;
+
+            var row = tbody.insertRow();
+
+            // Date
+            var cellDate = row.insertCell(0);
+            var inputDate = document.createElement('input');
+            inputDate.type = 'date';
+            inputDate.name = 'TestingRecords[' + index + '].DateOfWork';
+            inputDate.className = 'form-control';
+            inputDate.value = new Date().toISOString().slice(0, 10); // default today
+            cellDate.appendChild(inputDate);
+
+            // Time From
+            var cellTimeFrom = row.insertCell(1);
+            var inputTimeFrom = document.createElement('input');
+            inputTimeFrom.type = 'time';
+            inputTimeFrom.name = 'TestingRecords[' + index + '].TimeFrom';
+            inputTimeFrom.className = 'form-control';
+            var now = new Date();
+            inputTimeFrom.value = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+            cellTimeFrom.appendChild(inputTimeFrom);
+
+            // Time To
+            var cellTimeTo = row.insertCell(2);
+            var inputTimeTo = document.createElement('input');
+            inputTimeTo.type = 'time';
+            inputTimeTo.name = 'TestingRecords[' + index + '].TimeTo';
+            inputTimeTo.className = 'form-control';
+            var oneHourLater = new Date(now.getTime() + 60 * 60 * 1000);
+            inputTimeTo.value = oneHourLater.getHours().toString().padStart(2,'0') + ':' + oneHourLater.getMinutes().toString().padStart(2,'0');
+            cellTimeTo.appendChild(inputTimeTo);
+
+            // LEL
+            var cellLEL = row.insertCell(3);
+            var inputLEL = document.createElement('input');
+            inputLEL.type = 'text';
+            inputLEL.name = 'TestingRecords[' + index + '].LEL';
+            inputLEL.className = 'form-control';
+            cellLEL.appendChild(inputLEL);
+
+            // UEL
+            var cellUEL = row.insertCell(4);
+            var inputUEL = document.createElement('input');
+            inputUEL.type = 'text';
+            inputUEL.name = 'TestingRecords[' + index + '].UEL';
+            inputUEL.className = 'form-control';
+            cellUEL.appendChild(inputUEL);
+
+            // No. of Workmen
+            var cellWorkmen = row.insertCell(5);
+            var inputWorkmen = document.createElement('input');
+            inputWorkmen.type = 'text';
+            inputWorkmen.name = 'TestingRecords[' + index + '].NoOfWorkmen';
+            inputWorkmen.className = 'form-control';
+            cellWorkmen.appendChild(inputWorkmen);
+
+            // Remarks
+            var cellRemarks = row.insertCell(6);
+            var inputRemarks = document.createElement('input');
+            inputRemarks.type = 'text';
+            inputRemarks.name = 'TestingRecords[' + index + '].Remarks';
+            inputRemarks.className = 'form-control';
+            cellRemarks.appendChild(inputRemarks);
+        });
+    </script>
+}
